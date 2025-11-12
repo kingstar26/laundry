@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="description" content="A beautiful Flutter web application">
+
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Laundry App">
+
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+  <title>Laundry App</title>
+  <link rel="manifest" href="manifest.json">
+
+  <script>
+    // Use template token for service worker version so Flutter tooling can
+    // replace it during build. Avoid using a local null value which is
+    // deprecated.
+    var serviceWorkerVersion = "{{flutter_service_worker_version}}";
+    var scriptLoaded = false;
+    function loadMainDartJs() {
+      if (scriptLoaded) {
+        return;
+      }
+      scriptLoaded = true;
+      var scriptTag = document.createElement('script');
+      scriptTag.src = 'main.dart.js';
+      scriptTag.type = 'application/javascript';
+      document.body.append(scriptTag);
+    }
+
+    if ('serviceWorker' in navigator) {
+      // Append the template token to the service worker URL so the correct
+      // version is registered when the app is built.
+      navigator.serviceWorker.register('flutter_service_worker.js?v=' + serviceWorkerVersion)
+        .then((reg) => {
+          function updateServiceWorker() {
+            reg.update();
+          }
+          reg.addEventListener('updatefound', () => {
+            var newWorker = reg.installing;
+            newWorker.addEventListener('statechange', () => {
+              if (newWorker.state == 'installed' && navigator.serviceWorker.controller) {
+                if (confirm('New service worker available. Reload?')) {
+                  newWorker.postMessage({ type: 'skipWaiting' });
+                  return;
+                }
+              }
+              if (newWorker.state == 'activated') {
+                loadMainDartJs();
+              }
+            });
+          });
+
+          setTimeout(() => {
+            if (reg.active) {
+              if (serviceWorkerVersion && reg.active.scriptURL.includes(serviceWorkerVersion)) {
+                loadMainDartJs();
+              } else {
+                reg.addEventListener('controllerchange', () => {
+                  if (navigator.serviceWorker.controller) {
+                    loadMainDartJs();
+                  }
+                });
+              }
+            } else {
+              loadMainDartJs();
+            }
+          }, 200);
+        });
+    } else {
+      loadMainDartJs();
+    }
+  </script>
+</head>
+<body>
+  <script>
+    window.addEventListener('load', function(ev) {
+      // Use the newer loader API which returns a Promise that resolves to
+      // an engine initializer. The service worker was registered above; the
+      // loader does not need the deprecated onEntrypointLoaded callback.
+      _flutter.loader.load().then(function(engineInitializer) {
+        return engineInitializer.initializeEngine();
+      }).then(function(appRunner) {
+        appRunner.runApp();
+      });
+    });
+  </script>
+</body>
+</html>
+
+
